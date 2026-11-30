@@ -1,6 +1,6 @@
 /**
  * hdmaster - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T18:04:22.754Z
+ * Generated: 2026-11-30T18:22:43.611Z
  */
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
@@ -2227,6 +2227,7 @@ var require_tmdb = __commonJS({
       });
     }
     module2.exports = {
+      resolveTmdbId,
       getTmdbMetadata,
       getTmdbSeasonInfo
     };

@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.vidrock_hd",
+  "version": "1.0.0",
+  "name": "🪨 VidRock HD (1080P HLS)",
+  "description": "极速 HLS 原画直链，严格保证 1080P 1920x1080 高码率分片播放，支持电影与全季剧集",
+  "logo": "https://img.icons8.com/fluency/96/film-reel.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

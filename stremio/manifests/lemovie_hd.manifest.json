@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.lemovie_hd",
+  "version": "1.0.0",
+  "name": "🎞️ LeMovie HD (1080P/4K 聚合)",
+  "description": "LeMovie / Vumeto 高清 1080P/4K HLS 与 MP4 直链，涵盖电影与剧集",
+  "logo": "https://img.icons8.com/fluency/96/cinema-.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

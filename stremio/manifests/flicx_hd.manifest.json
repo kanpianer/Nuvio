@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.flicx_hd",
+  "version": "1.0.0",
+  "name": "⭐ Fli.cx HD (4K/1080P 多线路)",
+  "description": "Fli.cx 专属 Dedicated 4K 与 Vega/Sirius/Aldebaran/Rigel/Altair/Spica/Arcturus 高清聚合流，附带 VTT 多语字幕",
+  "logo": "https://img.icons8.com/fluency/96/star.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

@@ -5,7 +5,10 @@
   "main": "providers/hdmaster.js",
   "scripts": {
     "build": "node build.js",
-    "test": "node test.js"
+    "test": "node test.js",
+    "stremio": "node stremio/server.js",
+    "stremio:export": "node stremio/export-manifests.js",
+    "test:stremio": "node stremio/test.js"
   },
   "keywords": [
     "nuvio",

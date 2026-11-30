@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.ppnix_hd",
+  "version": "1.0.0",
+  "name": "🍿 PPnix HD (1080P HLS)",
+  "description": "PPnix 极速 IPFS/HLS 1080P 高清流媒体，支持多语言外挂字幕与全季剧集",
+  "logo": "https://img.icons8.com/fluency/96/video-playlist.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

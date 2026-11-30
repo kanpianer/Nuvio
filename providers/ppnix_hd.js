@@ -1,6 +1,6 @@
 /**
  * ppnix_hd - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T18:04:22.767Z
+ * Generated: 2026-11-30T18:22:43.626Z
  */
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
@@ -488,6 +488,7 @@ var require_tmdb = __commonJS({
       });
     }
     module2.exports = {
+      resolveTmdbId,
       getTmdbMetadata,
       getTmdbSeasonInfo
     };

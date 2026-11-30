@@ -43,12 +43,35 @@
 # 1. 安装依赖
 npm install
 
-# 2. 编译插件 (生成 ES2016 规范的 Hermes 兼容单文件)
+# 2. 编译 Nuvio 插件 (生成 ES2016 规范的 Hermes 兼容单文件)
 npm run build
 
-# 3. 运行自动化端到端测试
+# 3. 导出 Stremio Addons 静态 JSON 清单到 stremio/manifests/
+npm run stremio:export
+
+# 4. 启动本地 Stremio Addon HTTP 服务 (默认端口 7000)
+npm run stremio
+
+# 5. 运行 Nuvio / Stremio 自动化端到端测试
 npm test
+npm run test:stremio
 ```
+
+---
+
+## 🧩 Stremio Addons JSON 格式说明
+
+仓库现已内置 **Stremio Addon 协议兼容层**（同时完整保留原生 Nuvio 插件兼容）：
+
+- **静态 JSON 清单**：位于 [stremio/manifests/](stremio/manifests/)
+  - `stremio/manifests/manifest.json`：默认聚合插件（HD Master）的标准 Stremio `manifest.json`
+  - `stremio/manifests/<id>.manifest.json`：10 个独立/聚合插件各自对应的 Stremio `manifest.json`
+  - `stremio/manifests/addons.json`：全部插件清单的 JSON 索引汇总
+- **HTTP JSON 接口**（本地 `http://127.0.0.1:7000` 或直接部署本仓库到 **Vercel**）：
+  - `GET /manifest.json`：HD Master 聚合 Addon 清单 JSON
+  - `GET /stream/{movie|series}/{id}.json`：返回标准 `{ "streams": [...] }` JSON（支持 IMDb `tt...` 与 `tmdb:...` ID，自动转换 `proxyHeaders`、`notWebReady` 与 `subtitles`）
+  - `GET /{providerId}/manifest.json` 与 `GET /{providerId}/stream/{type}/{id}.json`：按单源访问（如 `flicx_hd`、`lemovie_hd`、`cno_hd` 等）
+  - `GET /addons.json`：返回所有可用 Stremio Addons 的索引 JSON
 
 ---
 

@@ -1,6 +1,6 @@
 /**
  * streamflix_hd - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T18:04:22.770Z
+ * Generated: 2026-11-30T18:22:43.629Z
  */
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;

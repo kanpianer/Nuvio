@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.hdmaster",
+  "version": "1.0.0",
+  "name": "🌟 HD Master (全网 1080P/4K 聚合)",
+  "description": "全网顶级源聚合引擎：全自动过滤 1080P 以下视频源，多重深度去重，按清晰度与稳定性最优排序",
+  "logo": "https://img.icons8.com/fluency/96/4k.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

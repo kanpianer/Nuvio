@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.castle_hd",
+  "version": "1.0.0",
+  "name": "🏰 Castle HD (1080P 多音轨)",
+  "description": "Castle 高速 CDN 认证流，严格过滤 1080P 高清原声与多音轨",
+  "logo": "https://img.icons8.com/fluency/96/castle.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

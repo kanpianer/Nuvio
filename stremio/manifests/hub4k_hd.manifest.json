@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.hub4k_hd",
+  "version": "1.0.0",
+  "name": "⚡ 4KHDHub (4K & 1080P 直链)",
+  "description": "4KHDHub 优质高速 Cloudflare R2 及 HubCloud 10Gbps 直链，精选 1080P 和 2160P 4K 原盘",
+  "logo": "https://img.icons8.com/fluency/96/cloud-lighting.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

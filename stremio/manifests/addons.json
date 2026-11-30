@@ -1,0 +1,374 @@
+{
+  "addons": [
+    {
+      "id": "hdmaster",
+      "manifestPath": "/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.hdmaster",
+        "version": "1.0.0",
+        "name": "🌟 HD Master (全网 1080P/4K 聚合)",
+        "description": "全网顶级源聚合引擎：全自动过滤 1080P 以下视频源，多重深度去重，按清晰度与稳定性最优排序",
+        "logo": "https://img.icons8.com/fluency/96/4k.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "vidrock_hd",
+      "manifestPath": "/vidrock_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.vidrock_hd",
+        "version": "1.0.0",
+        "name": "🪨 VidRock HD (1080P HLS)",
+        "description": "极速 HLS 原画直链，严格保证 1080P 1920x1080 高码率分片播放，支持电影与全季剧集",
+        "logo": "https://img.icons8.com/fluency/96/film-reel.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "castle_hd",
+      "manifestPath": "/castle_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.castle_hd",
+        "version": "1.0.0",
+        "name": "🏰 Castle HD (1080P 多音轨)",
+        "description": "Castle 高速 CDN 认证流，严格过滤 1080P 高清原声与多音轨",
+        "logo": "https://img.icons8.com/fluency/96/castle.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "hub4k_hd",
+      "manifestPath": "/hub4k_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.hub4k_hd",
+        "version": "1.0.0",
+        "name": "⚡ 4KHDHub (4K & 1080P 直链)",
+        "description": "4KHDHub 优质高速 Cloudflare R2 及 HubCloud 10Gbps 直链，精选 1080P 和 2160P 4K 原盘",
+        "logo": "https://img.icons8.com/fluency/96/cloud-lighting.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "streamflix_hd",
+      "manifestPath": "/streamflix_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.streamflix_hd",
+        "version": "1.0.0",
+        "name": "🎬 StreamFlix HD (1080P S3)",
+        "description": "StreamFlix 直出 S3 高速 1080P MKV/MP4 视频源，自动剔除低码率与标清",
+        "logo": "https://img.icons8.com/fluency/96/clapperboard.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "ppnix_hd",
+      "manifestPath": "/ppnix_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.ppnix_hd",
+        "version": "1.0.0",
+        "name": "🍿 PPnix HD (1080P HLS)",
+        "description": "PPnix 极速 IPFS/HLS 1080P 高清流媒体，支持多语言外挂字幕与全季剧集",
+        "logo": "https://img.icons8.com/fluency/96/video-playlist.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "chirmyram_hd",
+      "manifestPath": "/chirmyram_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.chirmyram_hd",
+        "version": "1.0.0",
+        "name": "☁️ ChirmyRam HD (1080P/4K 直链)",
+        "description": "七米蓝 Alist 网盘高码率 1080P/4K MKV/MP4 直链，涵盖电影、剧集与动画",
+        "logo": "https://img.icons8.com/fluency/96/cloud-storage.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "flicx_hd",
+      "manifestPath": "/flicx_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.flicx_hd",
+        "version": "1.0.0",
+        "name": "⭐ Fli.cx HD (4K/1080P 多线路)",
+        "description": "Fli.cx 专属 Dedicated 4K 与 Vega/Sirius/Aldebaran/Rigel/Altair/Spica/Arcturus 高清聚合流，附带 VTT 多语字幕",
+        "logo": "https://img.icons8.com/fluency/96/star.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "lemovie_hd",
+      "manifestPath": "/lemovie_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.lemovie_hd",
+        "version": "1.0.0",
+        "name": "🎞️ LeMovie HD (1080P/4K 聚合)",
+        "description": "LeMovie / Vumeto 高清 1080P/4K HLS 与 MP4 直链，涵盖电影与剧集",
+        "logo": "https://img.icons8.com/fluency/96/cinema-.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    },
+    {
+      "id": "cno_hd",
+      "manifestPath": "/cno_hd/manifest.json",
+      "manifest": {
+        "id": "org.nuvio.hd.cno_hd",
+        "version": "1.0.0",
+        "name": "🌌 CNO (Sky) HD (1080P 动画源)",
+        "description": "beta.cno.to 1080P 原画动画 HLS 流媒体，支持多音轨与多语字幕",
+        "logo": "https://img.icons8.com/fluency/96/anime.png",
+        "types": [
+          "movie",
+          "series"
+        ],
+        "resources": [
+          {
+            "name": "stream",
+            "types": [
+              "movie",
+              "series"
+            ],
+            "idPrefixes": [
+              "tt",
+              "tmdb:"
+            ]
+          }
+        ],
+        "idPrefixes": [
+          "tt",
+          "tmdb:"
+        ],
+        "catalogs": [],
+        "behaviorHints": {
+          "configurable": false,
+          "configurationRequired": false
+        }
+      }
+    }
+  ]
+}

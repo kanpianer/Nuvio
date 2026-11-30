@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.streamflix_hd",
+  "version": "1.0.0",
+  "name": "🎬 StreamFlix HD (1080P S3)",
+  "description": "StreamFlix 直出 S3 高速 1080P MKV/MP4 视频源，自动剔除低码率与标清",
+  "logo": "https://img.icons8.com/fluency/96/clapperboard.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}

@@ -144,6 +144,7 @@ async function getTmdbMetadata(rawId, mediaType) {
 }
 
 module.exports = {
+  resolveTmdbId,
   getTmdbMetadata,
   getTmdbSeasonInfo
 };

@@ -1,6 +1,6 @@
 /**
  * castle_hd - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T18:04:22.729Z
+ * Generated: 2026-11-30T18:22:43.586Z
  */
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {

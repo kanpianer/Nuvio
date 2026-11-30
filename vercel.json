@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "routes": [
+    { "src": "/manifest.json", "dest": "/api/stremio.js" },
+    { "src": "/addons.json", "dest": "/api/stremio.js" },
+    { "src": "/stream/(.*)", "dest": "/api/stremio.js" },
+    { "src": "/([^/]+)/manifest.json", "dest": "/api/stremio.js" },
+    { "src": "/([^/]+)/stream/(.*)", "dest": "/api/stremio.js" },
+    { "src": "/", "dest": "/api/stremio.js" }
+  ]
+}

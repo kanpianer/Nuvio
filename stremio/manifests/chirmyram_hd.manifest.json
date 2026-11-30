@@ -1,0 +1,33 @@
+{
+  "id": "org.nuvio.hd.chirmyram_hd",
+  "version": "1.0.0",
+  "name": "☁️ ChirmyRam HD (1080P/4K 直链)",
+  "description": "七米蓝 Alist 网盘高码率 1080P/4K MKV/MP4 直链，涵盖电影、剧集与动画",
+  "logo": "https://img.icons8.com/fluency/96/cloud-storage.png",
+  "types": [
+    "movie",
+    "series"
+  ],
+  "resources": [
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "tmdb:"
+      ]
+    }
+  ],
+  "idPrefixes": [
+    "tt",
+    "tmdb:"
+  ],
+  "catalogs": [],
+  "behaviorHints": {
+    "configurable": false,
+    "configurationRequired": false
+  }
+}
