@@ -89,11 +89,15 @@ function getCanonicalUrlKey(url) {
   if (!url) return '';
   try {
     const trimmed = String(url).trim();
-    // 去除特定临时签名或时间戳参数
+    // 去除特定临时签名或时间戳参数，但保留区分不同资源的 UniqueId / id 参数
     const qIndex = trimmed.indexOf('?');
     if (qIndex === -1) return trimmed;
     const base = trimmed.substring(0, qIndex);
-    // 对于某些依赖鉴权签名的 url，提取关键文件路径
+    const query = trimmed.substring(qIndex + 1);
+    const idMatch = query.match(/(?:^|&)(UniqueId|id)=([^&]+)/i);
+    if (idMatch) {
+      return `${base}?${idMatch[1].toLowerCase()}=${idMatch[2]}`;
+    }
     return base;
   } catch (e) {
     return url;

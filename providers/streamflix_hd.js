@@ -1,6 +1,6 @@
 /**
  * streamflix_hd - Built for Nuvio (1080P+ Only)
- * Generated: 2026-10-13T12:49:27.869Z
+ * Generated: 2026-11-30T15:37:39.821Z
  */
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
@@ -100,6 +100,11 @@ var require_filter = __commonJS({
         if (qIndex === -1)
           return trimmed;
         const base = trimmed.substring(0, qIndex);
+        const query = trimmed.substring(qIndex + 1);
+        const idMatch = query.match(/(?:^|&)(UniqueId|id)=([^&]+)/i);
+        if (idMatch) {
+          return `${base}?${idMatch[1].toLowerCase()}=${idMatch[2]}`;
+        }
         return base;
       } catch (e) {
         return url;

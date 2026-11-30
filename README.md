@@ -28,6 +28,8 @@
   - **Castle**：极速 CDN 1080P 认证多音轨流。
   - **4KHDHub**：精选 Cloudflare R2 及 HubCloud 10Gbps 4K/1080P 直链。
   - **StreamFlix**：Wasabi S3 1080P 高清源。
+  - **PPnix**：IPFS/HLS 1080P 高清电影与剧集流，附带中英外挂字幕。
+  - **ChirmyRam (七米蓝仓库)**：Alist OneDrive 1080P/4K 高码率 MKV/MP4 直链。
 - **完全兼容官方标准**：遵循 React Native (Hermes) 执行规范，使用 esbuild 自动转译编译。
 
 ---

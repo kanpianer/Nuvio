@@ -8,6 +8,8 @@ const vidrockScraper = require('../common/scrapers/vidrock.js');
 const castleScraper = require('../common/scrapers/castle.js');
 const hub4kScraper = require('../common/scrapers/hub4k.js');
 const streamflixScraper = require('../common/scrapers/streamflix.js');
+const ppnixScraper = require('../common/scrapers/ppnix.js');
+const chirmyramScraper = require('../common/scrapers/chirmyram.js');
 
 const TIMEOUT_MS = 15000; // 单源最大超时 15 秒
 
@@ -61,7 +63,9 @@ async function getStreams(tmdbId, mediaType, season, episode) {
       safeFetchStreams(vidrockScraper, 'VidRock', tmdbId, mediaType, season, episode),
       safeFetchStreams(castleScraper, 'Castle', tmdbId, mediaType, season, episode),
       safeFetchStreams(hub4kScraper, '4KHDHub', tmdbId, mediaType, season, episode),
-      safeFetchStreams(streamflixScraper, 'StreamFlix', tmdbId, mediaType, season, episode)
+      safeFetchStreams(streamflixScraper, 'StreamFlix', tmdbId, mediaType, season, episode),
+      safeFetchStreams(ppnixScraper, 'PPnix', tmdbId, mediaType, season, episode),
+      safeFetchStreams(chirmyramScraper, 'ChirmyRam', tmdbId, mediaType, season, episode)
     ];
 
     const results = await Promise.all(sources);
