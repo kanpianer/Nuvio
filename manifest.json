@@ -152,6 +152,69 @@
         "zh",
         "en"
       ]
+    },
+    {
+      "id": "flicx_hd",
+      "name": "⭐ Fli.cx HD (4K/1080P 多线路)",
+      "description": "Fli.cx 专属 Dedicated 4K 与 Vega/Sirius/Aldebaran/Rigel/Altair/Spica/Arcturus 高清聚合流，附带 VTT 多语字幕",
+      "version": "1.0.0",
+      "author": "Nuvio Community",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/flicx_hd.js",
+      "enabled": true,
+      "formats": [
+        "m3u8"
+      ],
+      "logo": "https://img.icons8.com/fluency/96/star.png",
+      "contentLanguage": [
+        "en"
+      ]
+    },
+    {
+      "id": "lemovie_hd",
+      "name": "🎞️ LeMovie HD (1080P/4K 聚合)",
+      "description": "LeMovie / Vumeto 高清 1080P/4K HLS 与 MP4 直链，涵盖电影与剧集",
+      "version": "1.0.0",
+      "author": "Nuvio Community",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/lemovie_hd.js",
+      "enabled": true,
+      "formats": [
+        "m3u8",
+        "mp4"
+      ],
+      "logo": "https://img.icons8.com/fluency/96/cinema-.png",
+      "contentLanguage": [
+        "en"
+      ]
+    },
+    {
+      "id": "cno_hd",
+      "name": "🌌 CNO (Sky) HD (1080P 动画源)",
+      "description": "beta.cno.to 1080P 原画动画 HLS 流媒体，支持多音轨与多语字幕",
+      "version": "1.0.0",
+      "author": "Nuvio Community",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/cno_hd.js",
+      "enabled": true,
+      "formats": [
+        "m3u8"
+      ],
+      "logo": "https://img.icons8.com/fluency/96/anime.png",
+      "contentLanguage": [
+        "ja",
+        "zh",
+        "en"
+      ]
     }
   ]
 }

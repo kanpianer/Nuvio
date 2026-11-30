@@ -42,10 +42,12 @@ async function resolveTmdbId(rawId, isTv) {
  * @param {number} tmdbId
  * @param {'movie'|'tv'} endpoint
  * @param {string} language
+ * @param {boolean} [includeExternalIds]
  * @returns {Promise<Object|null>}
  */
-async function fetchTmdbLang(tmdbId, endpoint, language) {
-  const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}&language=${language}`;
+async function fetchTmdbLang(tmdbId, endpoint, language, includeExternalIds = false) {
+  const extra = includeExternalIds ? '&append_to_response=external_ids' : '';
+  const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}&language=${language}${extra}`;
   try {
     const res = await fetchWithTimeout(url, {}, 8000);
     if (!res.ok) return null;
@@ -56,21 +58,47 @@ async function fetchTmdbLang(tmdbId, endpoint, language) {
 }
 
 /**
- * Fetch bilingual TMDB metadata (en-US + zh-CN + original title + release year).
+ * Fetch TMDB season metadata (used for multi-season TV/anime matching).
+ * @param {number} tmdbId
+ * @param {number} seasonNumber
+ * @returns {Promise<{name: string, year: number|null, episodeCount: number|null}|null>}
+ */
+async function getTmdbSeasonInfo(tmdbId, seasonNumber) {
+  if (!tmdbId || !seasonNumber) return null;
+  const url = `${TMDB_BASE_URL}/tv/${tmdbId}/season/${seasonNumber}?api_key=${TMDB_API_KEY}&language=en-US`;
+  try {
+    const res = await fetchWithTimeout(url, {}, 8000);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const yearMatch = String(data.air_date || '').match(/^(\d{4})/);
+    return {
+      name: String(data.name || '').trim(),
+      year: yearMatch ? parseInt(yearMatch[1], 10) : null,
+      episodeCount: Array.isArray(data.episodes) ? data.episodes.length : null
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Fetch bilingual TMDB metadata (en-US + zh-CN + original title + release year + imdbId).
  * @param {string|number} rawId
  * @param {string} mediaType
- * @returns {Promise<{tmdbId: number, mediaType: 'movie'|'tv', enTitle: string, zhTitle: string, originalTitle: string, year: number|null, titles: string[]}|null>}
+ * @returns {Promise<Object|null>}
  */
 async function getTmdbMetadata(rawId, mediaType) {
   const isTv = mediaType === 'tv' || mediaType === 'series';
   const endpoint = isTv ? 'tv' : 'movie';
+  const rawStr = String(rawId || '').trim();
+  const explicitImdbId = /^tt\d+/i.test(rawStr) ? rawStr : '';
 
   const tmdbId = await resolveTmdbId(rawId, isTv);
   if (!tmdbId) return null;
 
   const [enData, zhData] = await Promise.all([
-    fetchTmdbLang(tmdbId, endpoint, 'en-US'),
-    fetchTmdbLang(tmdbId, endpoint, 'zh-CN')
+    fetchTmdbLang(tmdbId, endpoint, 'en-US', true),
+    fetchTmdbLang(tmdbId, endpoint, 'zh-CN', false)
   ]);
 
   const primary = enData || zhData;
@@ -87,6 +115,10 @@ async function getTmdbMetadata(rawId, mediaType) {
   const year = yearMatch ? parseInt(yearMatch[1], 10) : null;
   const originCountry = Array.isArray(primary.origin_country) ? primary.origin_country : [];
   const genreIds = Array.isArray(primary.genres) ? primary.genres.map(g => g.id) : [];
+  const imdbId =
+    explicitImdbId ||
+    String((enData && enData.external_ids && enData.external_ids.imdb_id) || '').trim() ||
+    '';
 
   const seen = new Set();
   const titles = [];
@@ -99,6 +131,7 @@ async function getTmdbMetadata(rawId, mediaType) {
 
   return {
     tmdbId,
+    imdbId,
     mediaType: endpoint,
     enTitle,
     zhTitle,
@@ -111,5 +144,6 @@ async function getTmdbMetadata(rawId, mediaType) {
 }
 
 module.exports = {
-  getTmdbMetadata
+  getTmdbMetadata,
+  getTmdbSeasonInfo
 };

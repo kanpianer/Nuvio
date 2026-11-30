@@ -1,6 +1,6 @@
 /**
  * hdmaster - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T15:37:39.810Z
+ * Generated: 2026-11-30T18:04:22.754Z
  */
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
@@ -2058,6 +2058,44 @@ var require_utils = __commonJS({
       const mb = bytes / (1024 * 1024);
       return `${mb.toFixed(1)} MB`;
     }
+    function parseMasterPlaylistQuality(playlistText) {
+      if (!playlistText)
+        return "";
+      const regex = /RESOLUTION=(\d+)x(\d+)/gi;
+      let maxRank = 0;
+      let match;
+      while ((match = regex.exec(playlistText)) !== null) {
+        const w = parseInt(match[1], 10);
+        const h = parseInt(match[2], 10);
+        if (w >= 3800 || h >= 2e3) {
+          if (2160 > maxRank)
+            maxRank = 2160;
+        } else if (w >= 2500 || h >= 1400) {
+          if (1440 > maxRank)
+            maxRank = 1440;
+        } else if (w >= 1900 || h >= 1e3) {
+          if (1080 > maxRank)
+            maxRank = 1080;
+        } else if (w >= 1200 || h >= 700) {
+          if (720 > maxRank)
+            maxRank = 720;
+        } else if (w > 0 || h > 0) {
+          if (480 > maxRank)
+            maxRank = 480;
+        }
+      }
+      if (maxRank >= 2160)
+        return "4K";
+      if (maxRank >= 1440)
+        return "1440p";
+      if (maxRank >= 1080)
+        return "1080p";
+      if (maxRank >= 720)
+        return "720p";
+      if (maxRank > 0)
+        return "480p";
+      return "";
+    }
     module2.exports = {
       DEFAULT_USER_AGENT,
       fetchWithTimeout,
@@ -2067,7 +2105,8 @@ var require_utils = __commonJS({
       extractQualityFromText,
       parseChineseNumber,
       extractSeasonFromTitle,
-      formatBytes
+      formatBytes,
+      parseMasterPlaylistQuality
     };
   }
 });
@@ -2103,9 +2142,10 @@ var require_tmdb = __commonJS({
         return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
       });
     }
-    function fetchTmdbLang(tmdbId, endpoint, language) {
+    function fetchTmdbLang(tmdbId, endpoint, language, includeExternalIds = false) {
       return __async(this, null, function* () {
-        const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}&language=${language}`;
+        const extra = includeExternalIds ? "&append_to_response=external_ids" : "";
+        const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}&language=${language}${extra}`;
         try {
           const res = yield fetchWithTimeout(url, {}, 8e3);
           if (!res.ok)
@@ -2116,16 +2156,39 @@ var require_tmdb = __commonJS({
         }
       });
     }
+    function getTmdbSeasonInfo(tmdbId, seasonNumber) {
+      return __async(this, null, function* () {
+        if (!tmdbId || !seasonNumber)
+          return null;
+        const url = `${TMDB_BASE_URL}/tv/${tmdbId}/season/${seasonNumber}?api_key=${TMDB_API_KEY}&language=en-US`;
+        try {
+          const res = yield fetchWithTimeout(url, {}, 8e3);
+          if (!res.ok)
+            return null;
+          const data = yield res.json();
+          const yearMatch = String(data.air_date || "").match(/^(\d{4})/);
+          return {
+            name: String(data.name || "").trim(),
+            year: yearMatch ? parseInt(yearMatch[1], 10) : null,
+            episodeCount: Array.isArray(data.episodes) ? data.episodes.length : null
+          };
+        } catch (e) {
+          return null;
+        }
+      });
+    }
     function getTmdbMetadata(rawId, mediaType) {
       return __async(this, null, function* () {
         const isTv = mediaType === "tv" || mediaType === "series";
         const endpoint = isTv ? "tv" : "movie";
+        const rawStr = String(rawId || "").trim();
+        const explicitImdbId = /^tt\d+/i.test(rawStr) ? rawStr : "";
         const tmdbId = yield resolveTmdbId(rawId, isTv);
         if (!tmdbId)
           return null;
         const [enData, zhData] = yield Promise.all([
-          fetchTmdbLang(tmdbId, endpoint, "en-US"),
-          fetchTmdbLang(tmdbId, endpoint, "zh-CN")
+          fetchTmdbLang(tmdbId, endpoint, "en-US", true),
+          fetchTmdbLang(tmdbId, endpoint, "zh-CN", false)
         ]);
         const primary = enData || zhData;
         if (!primary)
@@ -2140,6 +2203,7 @@ var require_tmdb = __commonJS({
         const year = yearMatch ? parseInt(yearMatch[1], 10) : null;
         const originCountry = Array.isArray(primary.origin_country) ? primary.origin_country : [];
         const genreIds = Array.isArray(primary.genres) ? primary.genres.map((g) => g.id) : [];
+        const imdbId = explicitImdbId || String(enData && enData.external_ids && enData.external_ids.imdb_id || "").trim() || "";
         const seen = /* @__PURE__ */ new Set();
         const titles = [];
         for (const t of [enTitle, zhTitle, originalTitle]) {
@@ -2150,6 +2214,7 @@ var require_tmdb = __commonJS({
         }
         return {
           tmdbId,
+          imdbId,
           mediaType: endpoint,
           enTitle,
           zhTitle,
@@ -2162,7 +2227,8 @@ var require_tmdb = __commonJS({
       });
     }
     module2.exports = {
-      getTmdbMetadata
+      getTmdbMetadata,
+      getTmdbSeasonInfo
     };
   }
 });
@@ -2873,6 +2939,588 @@ ${sizeText}` : ""}`,
   }
 });
 
+// src/common/scrapers/flicx.js
+var require_flicx = __commonJS({
+  "src/common/scrapers/flicx.js"(exports2, module2) {
+    var { getTmdbMetadata } = require_tmdb();
+    var {
+      DEFAULT_USER_AGENT,
+      fetchWithTimeout,
+      extractQualityFromText,
+      parseMasterPlaylistQuality
+    } = require_utils();
+    var BASE_URL = "https://fli.cx";
+    var API_TIMEOUT_MS = 9e3;
+    var PLAYLIST_TIMEOUT_MS = 7e3;
+    var PLAYBACK_HEADERS = {
+      "User-Agent": DEFAULT_USER_AGENT,
+      "Origin": BASE_URL,
+      "Referer": `${BASE_URL}/`
+    };
+    var SERVER_PRIORITY = [
+      "flicx",
+      "fli.cx",
+      "vega",
+      "sirius",
+      "aldebaran",
+      "rigel",
+      "altair",
+      "spica",
+      "arcturus"
+    ];
+    var SERVER_DISPLAY_NAMES = {
+      flicx: "Fli.cx",
+      "fli.cx": "Fli.cx",
+      vega: "Vega",
+      sirius: "Sirius",
+      aldebaran: "Aldebaran",
+      rigel: "Rigel",
+      altair: "Altair",
+      spica: "Spica",
+      arcturus: "Arcturus"
+    };
+    function resolveFlicxUrl(src) {
+      if (!src)
+        return "";
+      if (/^https?:\/\//i.test(src))
+        return src;
+      return `${BASE_URL}${src.startsWith("/") ? "" : "/"}${src}`;
+    }
+    function fetchFlicxSubtitles(imdbId, mediaType, season, episode) {
+      return __async(this, null, function* () {
+        const url = mediaType === "tv" ? `${BASE_URL}/api/subtitles/${encodeURIComponent(imdbId)}/${season}/${episode}` : `${BASE_URL}/api/subtitles/${encodeURIComponent(imdbId)}`;
+        try {
+          const res = yield fetchWithTimeout(url, { headers: PLAYBACK_HEADERS }, API_TIMEOUT_MS);
+          if (!res.ok)
+            return [];
+          const data = yield res.json();
+          if (!data || !Array.isArray(data.tracks))
+            return [];
+          const countsByLang = /* @__PURE__ */ new Map();
+          const tracks = [];
+          for (const track of data.tracks) {
+            if (!track || !track.src || !track.language)
+              continue;
+            const lang = String(track.language).trim().toLowerCase();
+            const count = countsByLang.get(lang) || 0;
+            if (count >= 2)
+              continue;
+            countsByLang.set(lang, count + 1);
+            const labelParts = [lang.toUpperCase()];
+            if (track.sdh)
+              labelParts.push("SDH");
+            if (track.label)
+              labelParts.push(String(track.label).trim());
+            tracks.push({
+              url: resolveFlicxUrl(track.src),
+              language: lang,
+              name: labelParts.join(" \xB7 "),
+              headers: PLAYBACK_HEADERS
+            });
+          }
+          return tracks;
+        } catch (e) {
+          return [];
+        }
+      });
+    }
+    function verifySource(source) {
+      return __async(this, null, function* () {
+        const rawName = String(source.name || "").trim().toLowerCase();
+        if (!SERVER_DISPLAY_NAMES[rawName])
+          return null;
+        if (source.kind !== "hls" || !source.src || source.has === false)
+          return null;
+        const declaredQuality = extractQualityFromText(source.quality);
+        if (declaredQuality && !["4K", "1440p", "1080p"].includes(declaredQuality)) {
+          return null;
+        }
+        const streamUrl = resolveFlicxUrl(source.src);
+        if (!streamUrl)
+          return null;
+        try {
+          const res = yield fetchWithTimeout(streamUrl, { headers: PLAYBACK_HEADERS }, PLAYLIST_TIMEOUT_MS);
+          if (!res.ok)
+            return null;
+          const text = yield res.text();
+          if (!text.includes("#EXTM3U"))
+            return null;
+          const playlistQuality = parseMasterPlaylistQuality(text);
+          const quality = playlistQuality || declaredQuality;
+          if (!["4K", "1440p", "1080p"].includes(quality)) {
+            return null;
+          }
+          const displayName = SERVER_DISPLAY_NAMES[rawName];
+          const groupLabel = source.group === "dedicated" ? "Dedicated" : "External";
+          const canonicalKey = rawName === "fli.cx" ? "flicx" : rawName;
+          return {
+            serverKey: canonicalKey,
+            displayName,
+            groupLabel,
+            url: streamUrl,
+            quality
+          };
+        } catch (e) {
+          return null;
+        }
+      });
+    }
+    function getStreams2(tmdbId, mediaType = "movie", season = null, episode = null) {
+      return __async(this, null, function* () {
+        try {
+          const meta = yield getTmdbMetadata(tmdbId, mediaType);
+          if (!meta || !meta.imdbId) {
+            console.log("[Flicx] Missing IMDb ID from TMDB metadata");
+            return [];
+          }
+          const targetSeason = meta.mediaType === "tv" ? Number(season) || 1 : null;
+          const targetEpisode = meta.mediaType === "tv" ? Number(episode) || 1 : null;
+          const sourcesUrl = meta.mediaType === "tv" ? `${BASE_URL}/api/sources/${encodeURIComponent(meta.imdbId)}?s=${targetSeason}&e=${targetEpisode}` : `${BASE_URL}/api/sources/${encodeURIComponent(meta.imdbId)}`;
+          const [sourcesRes, subtitles] = yield Promise.all([
+            fetchWithTimeout(sourcesUrl, { headers: PLAYBACK_HEADERS }, API_TIMEOUT_MS),
+            fetchFlicxSubtitles(meta.imdbId, meta.mediaType, targetSeason, targetEpisode)
+          ]);
+          if (!sourcesRes.ok) {
+            console.log(`[Flicx] Sources API returned HTTP ${sourcesRes.status}`);
+            return [];
+          }
+          const payload = yield sourcesRes.json();
+          const rawSources = Array.isArray(payload && payload.sources) ? payload.sources : [];
+          if (rawSources.length === 0)
+            return [];
+          const candidates = rawSources.filter((s) => {
+            const key = String(s && s.name || "").trim().toLowerCase();
+            return Boolean(SERVER_DISPLAY_NAMES[key]);
+          });
+          if (candidates.length === 0)
+            return [];
+          const verifiedList = yield Promise.all(candidates.map(verifySource));
+          const bestByServer = /* @__PURE__ */ new Map();
+          const rankMap = { "4K": 3, "1440p": 2, "1080p": 1 };
+          for (const item of verifiedList) {
+            if (!item)
+              continue;
+            const existing = bestByServer.get(item.serverKey);
+            if (!existing || (rankMap[item.quality] || 0) > (rankMap[existing.quality] || 0)) {
+              bestByServer.set(item.serverKey, item);
+            }
+          }
+          const displayTitle = meta.mediaType === "tv" ? `${meta.enTitle || meta.zhTitle} S${String(targetSeason).padStart(2, "0")}E${String(targetEpisode).padStart(2, "0")}` : `${meta.enTitle || meta.zhTitle}${meta.year ? ` (${meta.year})` : ""}`;
+          const ordered = Array.from(bestByServer.values()).sort((a, b) => {
+            const idxA = SERVER_PRIORITY.indexOf(a.serverKey);
+            const idxB = SERVER_PRIORITY.indexOf(b.serverKey);
+            return idxA - idxB;
+          });
+          return ordered.map((item) => ({
+            name: item.displayName === "Fli.cx" ? `Fli.cx - ${item.quality}` : `Fli.cx (${item.displayName}) - ${item.quality}`,
+            title: `${displayTitle} | ${item.groupLabel} | HLS`,
+            url: item.url,
+            quality: item.quality,
+            headers: PLAYBACK_HEADERS,
+            provider: "flicx",
+            subtitles
+          }));
+        } catch (err) {
+          console.error(`[Flicx] Error: ${err.message}`);
+          return [];
+        }
+      });
+    }
+    module2.exports = { getStreams: getStreams2 };
+  }
+});
+
+// src/common/scrapers/lemovie.js
+var require_lemovie = __commonJS({
+  "src/common/scrapers/lemovie.js"(exports2, module2) {
+    var { getTmdbMetadata } = require_tmdb();
+    var {
+      DEFAULT_USER_AGENT,
+      fetchWithTimeout,
+      extractQualityFromText,
+      parseMasterPlaylistQuality
+    } = require_utils();
+    var LEMOVIE_URL = "https://lemovie.site";
+    var VUMETO_URL = "https://vumeto.xyz";
+    var TIMEOUT_MS2 = 9e3;
+    var VUMETO_PROVIDER_NAMES = {
+      "stream-library": "Astra",
+      "moviebox-0930": "Orion",
+      "vidy-miami": "Vega",
+      streamm4u: "Flux",
+      uwu: "Kumo",
+      aniembed: "AniEmbed"
+    };
+    function normalizeVumetoQuality(rawQuality) {
+      const q = String(rawQuality || "").trim();
+      if (!q)
+        return "";
+      const numMatch = q.match(/^(\d{3,4})p$/i);
+      if (numMatch) {
+        const px = parseInt(numMatch[1], 10);
+        if (px >= 2e3)
+          return "4K";
+        if (px >= 1400)
+          return "1440p";
+        if (px >= 1e3)
+          return "1080p";
+        if (px >= 700)
+          return "720p";
+        return "480p";
+      }
+      return extractQualityFromText(q);
+    }
+    function parseMaxBandwidth(playlistText) {
+      let maxBw = 0;
+      const regex = /BANDWIDTH=(\d+)/gi;
+      let match;
+      while ((match = regex.exec(playlistText)) !== null) {
+        const bw = parseInt(match[1], 10);
+        if (bw > maxBw)
+          maxBw = bw;
+      }
+      return maxBw;
+    }
+    function validateCandidateSource(source, providerId, embedReferer, displayTitle) {
+      return __async(this, null, function* () {
+        if (!source)
+          return null;
+        const candidateUrl = source.directUrl || source.url || "";
+        if (!/^https?:\/\//i.test(candidateUrl)) {
+          return null;
+        }
+        let quality = normalizeVumetoQuality(source.quality);
+        if (quality && !["4K", "1440p", "1080p"].includes(quality)) {
+          return null;
+        }
+        const isHls = String(source.type || "").toLowerCase().includes("mpegurl") || /\.m3u8(\?|$)/i.test(candidateUrl);
+        const streamHeaders = {
+          "User-Agent": DEFAULT_USER_AGENT,
+          "Referer": `${VUMETO_URL}/`,
+          "Origin": VUMETO_URL
+        };
+        if (isHls) {
+          try {
+            const res = yield fetchWithTimeout(candidateUrl, { headers: streamHeaders }, 7e3);
+            if (!res.ok)
+              return null;
+            const text = yield res.text();
+            if (!text.includes("#EXTM3U"))
+              return null;
+            const parsedQuality = parseMasterPlaylistQuality(text);
+            if (parsedQuality) {
+              quality = parsedQuality;
+            } else if (!quality) {
+              const maxBw = parseMaxBandwidth(text);
+              if (maxBw >= 35e5) {
+                quality = "1080p";
+              }
+            }
+          } catch (e) {
+            return null;
+          }
+        }
+        if (!["4K", "1440p", "1080p"].includes(quality)) {
+          return null;
+        }
+        const serverLabel = VUMETO_PROVIDER_NAMES[providerId] || providerId;
+        const formatTag = isHls ? "HLS" : "MP4";
+        const langTag = source.language ? ` \xB7 ${source.language}` : "";
+        return {
+          name: `LeMovie (${serverLabel}) - ${quality}`,
+          title: `${displayTitle}${langTag} | ${formatTag}`,
+          url: candidateUrl,
+          quality,
+          headers: isHls ? streamHeaders : { "User-Agent": DEFAULT_USER_AGENT },
+          provider: "lemovie"
+        };
+      });
+    }
+    function resolveProvider(providerId, resolveBaseUrl, embedUrl, session, displayTitle) {
+      return __async(this, null, function* () {
+        try {
+          const url = `${resolveBaseUrl}&provider=${encodeURIComponent(providerId)}`;
+          const res = yield fetchWithTimeout(
+            url,
+            {
+              headers: {
+                "User-Agent": DEFAULT_USER_AGENT,
+                "Referer": embedUrl,
+                "X-Vumeto-Session": session
+              }
+            },
+            TIMEOUT_MS2
+          );
+          if (!res.ok)
+            return [];
+          const data = yield res.json();
+          const sources = Array.isArray(data && data.sources) ? data.sources : [];
+          if (sources.length === 0)
+            return [];
+          const validated = yield Promise.all(
+            sources.map((src) => validateCandidateSource(src, providerId, embedUrl, displayTitle))
+          );
+          return validated.filter(Boolean);
+        } catch (e) {
+          return [];
+        }
+      });
+    }
+    function getStreams2(tmdbId, mediaType = "movie", season = null, episode = null) {
+      return __async(this, null, function* () {
+        try {
+          const meta = yield getTmdbMetadata(tmdbId, mediaType);
+          if (!meta || !meta.tmdbId) {
+            console.log("[LeMovie] Unable to fetch TMDB metadata");
+            return [];
+          }
+          const targetSeason = meta.mediaType === "tv" ? Number(season) || 1 : null;
+          const targetEpisode = meta.mediaType === "tv" ? Number(episode) || 1 : null;
+          const embedUrl = meta.mediaType === "tv" ? `${VUMETO_URL}/embed/tv/${meta.tmdbId}/${targetSeason}/${targetEpisode}` : `${VUMETO_URL}/embed/movie/${meta.tmdbId}`;
+          const embedRes = yield fetchWithTimeout(
+            embedUrl,
+            {
+              headers: {
+                "User-Agent": DEFAULT_USER_AGENT,
+                "Referer": `${LEMOVIE_URL}/`
+              }
+            },
+            TIMEOUT_MS2
+          );
+          if (!embedRes.ok) {
+            console.log(`[LeMovie] Embed session returned HTTP ${embedRes.status}`);
+            return [];
+          }
+          const html = yield embedRes.text();
+          const sessionMatch = html.match(/name=["']vumeto-session["'][^>]*content=["']([^"']+)["']/i);
+          if (!sessionMatch) {
+            console.log("[LeMovie] Missing vumeto-session token");
+            return [];
+          }
+          const session = sessionMatch[1];
+          const providersMatch = html.match(/data-providers=["']([^"']+)["']/i);
+          const availableProviders = providersMatch ? providersMatch[1].split(",").map((p) => p.trim()).filter(Boolean) : ["stream-library", "moviebox-0930"];
+          const resolveBaseUrl = meta.mediaType === "tv" ? `${VUMETO_URL}/_player/resolve?type=tv&id=${meta.tmdbId}&season=${targetSeason}&episode=${targetEpisode}` : `${VUMETO_URL}/_player/resolve?type=movie&id=${meta.tmdbId}`;
+          const displayTitle = meta.mediaType === "tv" ? `${meta.enTitle || meta.zhTitle} S${String(targetSeason).padStart(2, "0")}E${String(targetEpisode).padStart(2, "0")}` : `${meta.enTitle || meta.zhTitle}${meta.year ? ` (${meta.year})` : ""}`;
+          const settled = yield Promise.all(
+            availableProviders.map(
+              (p) => resolveProvider(p, resolveBaseUrl, embedUrl, session, displayTitle)
+            )
+          );
+          return settled.flat();
+        } catch (err) {
+          console.error(`[LeMovie] Error: ${err.message}`);
+          return [];
+        }
+      });
+    }
+    module2.exports = { getStreams: getStreams2 };
+  }
+});
+
+// src/common/scrapers/cno.js
+var require_cno = __commonJS({
+  "src/common/scrapers/cno.js"(exports2, module2) {
+    var { getTmdbMetadata, getTmdbSeasonInfo } = require_tmdb();
+    var {
+      DEFAULT_USER_AGENT,
+      fetchWithTimeout,
+      scoreTitleMatch,
+      extractSeasonFromTitle,
+      parseMasterPlaylistQuality
+    } = require_utils();
+    var BASE_URL = "https://beta.cno.to";
+    var CATALOG_TTL_MS = 10 * 60 * 1e3;
+    var TIMEOUT_MS2 = 1e4;
+    var PLAYBACK_HEADERS = {
+      "User-Agent": DEFAULT_USER_AGENT,
+      "Referer": `${BASE_URL}/`,
+      "Origin": BASE_URL
+    };
+    var cachedCatalog = null;
+    var cachedCatalogAt = 0;
+    function getCatalog() {
+      return __async(this, null, function* () {
+        if (cachedCatalog && Date.now() - cachedCatalogAt < CATALOG_TTL_MS) {
+          return cachedCatalog;
+        }
+        try {
+          const res = yield fetchWithTimeout(`${BASE_URL}/library.json`, { headers: PLAYBACK_HEADERS }, TIMEOUT_MS2);
+          if (!res.ok)
+            return cachedCatalog || [];
+          const data = yield res.json();
+          const titles = Array.isArray(data && data.titles) ? data.titles : [];
+          if (titles.length > 0) {
+            cachedCatalog = titles;
+            cachedCatalogAt = Date.now();
+          }
+          return titles;
+        } catch (e) {
+          return cachedCatalog || [];
+        }
+      });
+    }
+    function parseAnimeSeason(title) {
+      const raw = String(title || "").trim();
+      const baseParsed = extractSeasonFromTitle(raw);
+      if (baseParsed.season !== null) {
+        return baseParsed;
+      }
+      const ordinalMatch = raw.match(/\s*[-:]?\s*\b(\d+)(?:st|nd|rd|th)\s+season\b/i);
+      if (ordinalMatch) {
+        return {
+          season: parseInt(ordinalMatch[1], 10),
+          baseTitle: raw.replace(ordinalMatch[0], " ").replace(/\s+/g, " ").trim()
+        };
+      }
+      const jpMatch = raw.match(/\s*第(\d+)期/);
+      if (jpMatch) {
+        return {
+          season: parseInt(jpMatch[1], 10),
+          baseTitle: raw.replace(jpMatch[0], " ").replace(/\s+/g, " ").trim()
+        };
+      }
+      return { season: null, baseTitle: raw };
+    }
+    function selectBestAnimeMatch(catalog, meta, targetSeason, targetEpisode, seasonInfo) {
+      let best = null;
+      let bestScore = 0;
+      const isMovie = meta.mediaType === "movie";
+      const targetTitles = [...meta.titles];
+      if (seasonInfo && seasonInfo.name && !/^season\s+\d+$/i.test(seasonInfo.name)) {
+        targetTitles.push(`${meta.enTitle} ${seasonInfo.name}`);
+        targetTitles.push(seasonInfo.name);
+      }
+      for (const entry of catalog) {
+        if (!entry || !entry.lib || !entry.lib.folder || !Array.isArray(entry.lib.eps)) {
+          continue;
+        }
+        const fmt = String(entry.format || "").toUpperCase();
+        if (isMovie && fmt !== "MOVIE")
+          continue;
+        if (!isMovie && fmt === "MOVIE")
+          continue;
+        if (fmt === "SPECIAL" || fmt === "MUSIC")
+          continue;
+        const { season: entrySeason, baseTitle } = parseAnimeSeason(entry.title);
+        const candidateNames = [entry.title, baseTitle, entry.native].filter(Boolean);
+        let maxTitleScore = 0;
+        for (const tTitle of targetTitles) {
+          for (const cTitle of candidateNames) {
+            const s = scoreTitleMatch(tTitle, cTitle);
+            if (s > maxTitleScore)
+              maxTitleScore = s;
+          }
+        }
+        if (maxTitleScore < 0.72)
+          continue;
+        if (isMovie) {
+          if (meta.year && entry.year && Math.abs(meta.year - entry.year) > 1)
+            continue;
+          if (!entry.lib.eps.includes(1))
+            continue;
+          const yearBonus = meta.year && entry.year === meta.year ? 0.1 : 0;
+          const score = maxTitleScore + yearBonus;
+          if (score > bestScore) {
+            bestScore = score;
+            best = { entry, episode: 1 };
+          }
+          continue;
+        }
+        if (!entry.lib.eps.includes(targetEpisode))
+          continue;
+        let seasonBonus = 0;
+        if (targetSeason === 1) {
+          if (entrySeason !== null && entrySeason !== 1)
+            continue;
+          if (meta.year && entry.year && Math.abs(meta.year - entry.year) > 1)
+            continue;
+          if (entrySeason === 1)
+            seasonBonus += 0.1;
+          if (meta.year && entry.year === meta.year)
+            seasonBonus += 0.1;
+        } else {
+          const seasonYear = seasonInfo && seasonInfo.year;
+          const yearMatchesSeason = Boolean(seasonYear && entry.year && Math.abs(seasonYear - entry.year) <= 1);
+          const seasonMatchesNum = entrySeason === targetSeason;
+          if (entrySeason !== null && entrySeason !== targetSeason)
+            continue;
+          if (entrySeason === null && !yearMatchesSeason && !(meta.year && entry.year === meta.year && entry.lib.eps.length > 50)) {
+            continue;
+          }
+          if (seasonMatchesNum)
+            seasonBonus += 0.2;
+          if (yearMatchesSeason)
+            seasonBonus += 0.15;
+        }
+        const formatBonus = fmt === "TV" ? 0.05 : 0;
+        const totalScore = maxTitleScore + seasonBonus + formatBonus;
+        if (totalScore > bestScore) {
+          bestScore = totalScore;
+          best = { entry, episode: targetEpisode };
+        }
+      }
+      return best;
+    }
+    function getStreams2(tmdbId, mediaType = "movie", season = null, episode = null) {
+      return __async(this, null, function* () {
+        try {
+          const meta = yield getTmdbMetadata(tmdbId, mediaType);
+          if (!meta || meta.titles.length === 0) {
+            console.log("[CNO] Unable to fetch TMDB metadata");
+            return [];
+          }
+          if (Array.isArray(meta.genreIds) && meta.genreIds.length > 0 && !meta.genreIds.includes(16)) {
+            return [];
+          }
+          const targetSeason = meta.mediaType === "tv" ? Number(season) || 1 : null;
+          const targetEpisode = meta.mediaType === "tv" ? Number(episode) || 1 : 1;
+          const [catalog, seasonInfo] = yield Promise.all([
+            getCatalog(),
+            meta.mediaType === "tv" && targetSeason > 1 ? getTmdbSeasonInfo(meta.tmdbId, targetSeason) : Promise.resolve(null)
+          ]);
+          if (!catalog.length)
+            return [];
+          const matched = selectBestAnimeMatch(catalog, meta, targetSeason, targetEpisode, seasonInfo);
+          if (!matched) {
+            console.log(`[CNO] No anime match found for "${meta.enTitle || meta.zhTitle}"`);
+            return [];
+          }
+          const epPadded = String(matched.episode).padStart(4, "0");
+          const masterUrl = `${BASE_URL}/hls/${encodeURIComponent(matched.entry.lib.folder)}/E${epPadded}/master.m3u8`;
+          const res = yield fetchWithTimeout(masterUrl, { headers: PLAYBACK_HEADERS }, TIMEOUT_MS2);
+          if (!res.ok) {
+            console.log(`[CNO] Master playlist returned HTTP ${res.status} for ${masterUrl}`);
+            return [];
+          }
+          const playlistText = yield res.text();
+          if (!playlistText.includes("#EXTM3U"))
+            return [];
+          const quality = parseMasterPlaylistQuality(playlistText);
+          if (!["4K", "1440p", "1080p"].includes(quality)) {
+            return [];
+          }
+          const displayTitle = meta.mediaType === "tv" ? `${meta.enTitle || meta.zhTitle} S${String(targetSeason).padStart(2, "0")}E${String(targetEpisode).padStart(2, "0")}` : `${meta.enTitle || meta.zhTitle}${meta.year ? ` (${meta.year})` : ""}`;
+          return [
+            {
+              name: `CNO (Sky) - ${quality}`,
+              title: `${displayTitle} | Anime HLS`,
+              url: masterUrl,
+              quality,
+              headers: PLAYBACK_HEADERS,
+              provider: "cno"
+            }
+          ];
+        } catch (err) {
+          console.error(`[CNO] Error: ${err.message}`);
+          return [];
+        }
+      });
+    }
+    module2.exports = { getStreams: getStreams2 };
+  }
+});
+
 // src/hdmaster/index.js
 var { filterAndDeduplicate } = require_filter();
 var vidrockScraper = require_vidrock();
@@ -2881,6 +3529,9 @@ var hub4kScraper = require_hub4k();
 var streamflixScraper = require_streamflix();
 var ppnixScraper = require_ppnix();
 var chirmyramScraper = require_chirmyram();
+var flicxScraper = require_flicx();
+var lemovieScraper = require_lemovie();
+var cnoScraper = require_cno();
 var TIMEOUT_MS = 15e3;
 function safeFetchStreams(scraper, name, tmdbId, mediaType, season, episode) {
   if (!scraper || typeof scraper.getStreams !== "function") {
@@ -2915,7 +3566,10 @@ function getStreams(tmdbId, mediaType, season, episode) {
         safeFetchStreams(hub4kScraper, "4KHDHub", tmdbId, mediaType, season, episode),
         safeFetchStreams(streamflixScraper, "StreamFlix", tmdbId, mediaType, season, episode),
         safeFetchStreams(ppnixScraper, "PPnix", tmdbId, mediaType, season, episode),
-        safeFetchStreams(chirmyramScraper, "ChirmyRam", tmdbId, mediaType, season, episode)
+        safeFetchStreams(chirmyramScraper, "ChirmyRam", tmdbId, mediaType, season, episode),
+        safeFetchStreams(flicxScraper, "Fli.cx", tmdbId, mediaType, season, episode),
+        safeFetchStreams(lemovieScraper, "LeMovie", tmdbId, mediaType, season, episode),
+        safeFetchStreams(cnoScraper, "CNO", tmdbId, mediaType, season, episode)
       ];
       const results = yield Promise.all(sources);
       const rawStreams = results.flat();

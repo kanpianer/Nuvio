@@ -10,6 +10,9 @@ const hub4kScraper = require('../common/scrapers/hub4k.js');
 const streamflixScraper = require('../common/scrapers/streamflix.js');
 const ppnixScraper = require('../common/scrapers/ppnix.js');
 const chirmyramScraper = require('../common/scrapers/chirmyram.js');
+const flicxScraper = require('../common/scrapers/flicx.js');
+const lemovieScraper = require('../common/scrapers/lemovie.js');
+const cnoScraper = require('../common/scrapers/cno.js');
 
 const TIMEOUT_MS = 15000; // 单源最大超时 15 秒
 
@@ -65,7 +68,10 @@ async function getStreams(tmdbId, mediaType, season, episode) {
       safeFetchStreams(hub4kScraper, '4KHDHub', tmdbId, mediaType, season, episode),
       safeFetchStreams(streamflixScraper, 'StreamFlix', tmdbId, mediaType, season, episode),
       safeFetchStreams(ppnixScraper, 'PPnix', tmdbId, mediaType, season, episode),
-      safeFetchStreams(chirmyramScraper, 'ChirmyRam', tmdbId, mediaType, season, episode)
+      safeFetchStreams(chirmyramScraper, 'ChirmyRam', tmdbId, mediaType, season, episode),
+      safeFetchStreams(flicxScraper, 'Fli.cx', tmdbId, mediaType, season, episode),
+      safeFetchStreams(lemovieScraper, 'LeMovie', tmdbId, mediaType, season, episode),
+      safeFetchStreams(cnoScraper, 'CNO', tmdbId, mediaType, season, episode)
     ];
 
     const results = await Promise.all(sources);

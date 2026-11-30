@@ -1,6 +1,6 @@
 /**
  * vidrock_hd - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T15:37:39.824Z
+ * Generated: 2026-11-30T18:04:22.773Z
  */
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {

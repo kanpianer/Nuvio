@@ -30,6 +30,9 @@
   - **StreamFlix**：Wasabi S3 1080P 高清源。
   - **PPnix**：IPFS/HLS 1080P 高清电影与剧集流，附带中英外挂字幕。
   - **ChirmyRam (七米蓝仓库)**：Alist OneDrive 1080P/4K 高码率 MKV/MP4 直链。
+  - **Fli.cx**：Dedicated 4K 主线及 Vega / Sirius / Aldebaran / Rigel / Altair / Spica / Arcturus 高清线路与 VTT 外挂字幕。
+  - **LeMovie**：内置 Vumeto (Astra / Orion) 1080P/4K HLS 与 MP4 直链。
+  - **CNO (Sky)**：`beta.cno.to` 1080P 高清动画剧集与剧场版 HLS 多音轨多字幕流。
 - **完全兼容官方标准**：遵循 React Native (Hermes) 执行规范，使用 esbuild 自动转译编译。
 
 ---

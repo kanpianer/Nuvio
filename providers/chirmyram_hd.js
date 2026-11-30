@@ -1,6 +1,6 @@
 /**
  * chirmyram_hd - Built for Nuvio (1080P+ Only)
- * Generated: 2026-11-30T15:37:39.806Z
+ * Generated: 2026-11-30T18:04:22.744Z
  */
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
@@ -319,6 +319,44 @@ var require_utils = __commonJS({
       const mb = bytes / (1024 * 1024);
       return `${mb.toFixed(1)} MB`;
     }
+    function parseMasterPlaylistQuality(playlistText) {
+      if (!playlistText)
+        return "";
+      const regex = /RESOLUTION=(\d+)x(\d+)/gi;
+      let maxRank = 0;
+      let match;
+      while ((match = regex.exec(playlistText)) !== null) {
+        const w = parseInt(match[1], 10);
+        const h = parseInt(match[2], 10);
+        if (w >= 3800 || h >= 2e3) {
+          if (2160 > maxRank)
+            maxRank = 2160;
+        } else if (w >= 2500 || h >= 1400) {
+          if (1440 > maxRank)
+            maxRank = 1440;
+        } else if (w >= 1900 || h >= 1e3) {
+          if (1080 > maxRank)
+            maxRank = 1080;
+        } else if (w >= 1200 || h >= 700) {
+          if (720 > maxRank)
+            maxRank = 720;
+        } else if (w > 0 || h > 0) {
+          if (480 > maxRank)
+            maxRank = 480;
+        }
+      }
+      if (maxRank >= 2160)
+        return "4K";
+      if (maxRank >= 1440)
+        return "1440p";
+      if (maxRank >= 1080)
+        return "1080p";
+      if (maxRank >= 720)
+        return "720p";
+      if (maxRank > 0)
+        return "480p";
+      return "";
+    }
     module2.exports = {
       DEFAULT_USER_AGENT,
       fetchWithTimeout,
@@ -328,7 +366,8 @@ var require_utils = __commonJS({
       extractQualityFromText,
       parseChineseNumber,
       extractSeasonFromTitle,
-      formatBytes
+      formatBytes,
+      parseMasterPlaylistQuality
     };
   }
 });
@@ -364,9 +403,10 @@ var require_tmdb = __commonJS({
         return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
       });
     }
-    function fetchTmdbLang(tmdbId, endpoint, language) {
+    function fetchTmdbLang(tmdbId, endpoint, language, includeExternalIds = false) {
       return __async(this, null, function* () {
-        const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}&language=${language}`;
+        const extra = includeExternalIds ? "&append_to_response=external_ids" : "";
+        const url = `${TMDB_BASE_URL}/${endpoint}/${tmdbId}?api_key=${TMDB_API_KEY}&language=${language}${extra}`;
         try {
           const res = yield fetchWithTimeout(url, {}, 8e3);
           if (!res.ok)
@@ -377,16 +417,39 @@ var require_tmdb = __commonJS({
         }
       });
     }
+    function getTmdbSeasonInfo(tmdbId, seasonNumber) {
+      return __async(this, null, function* () {
+        if (!tmdbId || !seasonNumber)
+          return null;
+        const url = `${TMDB_BASE_URL}/tv/${tmdbId}/season/${seasonNumber}?api_key=${TMDB_API_KEY}&language=en-US`;
+        try {
+          const res = yield fetchWithTimeout(url, {}, 8e3);
+          if (!res.ok)
+            return null;
+          const data = yield res.json();
+          const yearMatch = String(data.air_date || "").match(/^(\d{4})/);
+          return {
+            name: String(data.name || "").trim(),
+            year: yearMatch ? parseInt(yearMatch[1], 10) : null,
+            episodeCount: Array.isArray(data.episodes) ? data.episodes.length : null
+          };
+        } catch (e) {
+          return null;
+        }
+      });
+    }
     function getTmdbMetadata(rawId, mediaType) {
       return __async(this, null, function* () {
         const isTv = mediaType === "tv" || mediaType === "series";
         const endpoint = isTv ? "tv" : "movie";
+        const rawStr = String(rawId || "").trim();
+        const explicitImdbId = /^tt\d+/i.test(rawStr) ? rawStr : "";
         const tmdbId = yield resolveTmdbId(rawId, isTv);
         if (!tmdbId)
           return null;
         const [enData, zhData] = yield Promise.all([
-          fetchTmdbLang(tmdbId, endpoint, "en-US"),
-          fetchTmdbLang(tmdbId, endpoint, "zh-CN")
+          fetchTmdbLang(tmdbId, endpoint, "en-US", true),
+          fetchTmdbLang(tmdbId, endpoint, "zh-CN", false)
         ]);
         const primary = enData || zhData;
         if (!primary)
@@ -401,6 +464,7 @@ var require_tmdb = __commonJS({
         const year = yearMatch ? parseInt(yearMatch[1], 10) : null;
         const originCountry = Array.isArray(primary.origin_country) ? primary.origin_country : [];
         const genreIds = Array.isArray(primary.genres) ? primary.genres.map((g) => g.id) : [];
+        const imdbId = explicitImdbId || String(enData && enData.external_ids && enData.external_ids.imdb_id || "").trim() || "";
         const seen = /* @__PURE__ */ new Set();
         const titles = [];
         for (const t of [enTitle, zhTitle, originalTitle]) {
@@ -411,6 +475,7 @@ var require_tmdb = __commonJS({
         }
         return {
           tmdbId,
+          imdbId,
           mediaType: endpoint,
           enTitle,
           zhTitle,
@@ -423,7 +488,8 @@ var require_tmdb = __commonJS({
       });
     }
     module2.exports = {
-      getTmdbMetadata
+      getTmdbMetadata,
+      getTmdbSeasonInfo
     };
   }
 });

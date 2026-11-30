@@ -226,6 +226,40 @@ function formatBytes(bytes) {
   return `${mb.toFixed(1)} MB`;
 }
 
+/**
+ * Parse highest video resolution tier from an HLS master playlist.
+ * Handles both standard 16:9 and cinemascope aspect ratios (e.g. 1920x804, 3840x1600).
+ * @param {string} playlistText
+ * @returns {string} '4K' | '1440p' | '1080p' | '720p' | '480p' | ''
+ */
+function parseMasterPlaylistQuality(playlistText) {
+  if (!playlistText) return '';
+  const regex = /RESOLUTION=(\d+)x(\d+)/gi;
+  let maxRank = 0;
+  let match;
+  while ((match = regex.exec(playlistText)) !== null) {
+    const w = parseInt(match[1], 10);
+    const h = parseInt(match[2], 10);
+    if (w >= 3800 || h >= 2000) {
+      if (2160 > maxRank) maxRank = 2160;
+    } else if (w >= 2500 || h >= 1400) {
+      if (1440 > maxRank) maxRank = 1440;
+    } else if (w >= 1900 || h >= 1000) {
+      if (1080 > maxRank) maxRank = 1080;
+    } else if (w >= 1200 || h >= 700) {
+      if (720 > maxRank) maxRank = 720;
+    } else if (w > 0 || h > 0) {
+      if (480 > maxRank) maxRank = 480;
+    }
+  }
+  if (maxRank >= 2160) return '4K';
+  if (maxRank >= 1440) return '1440p';
+  if (maxRank >= 1080) return '1080p';
+  if (maxRank >= 720) return '720p';
+  if (maxRank > 0) return '480p';
+  return '';
+}
+
 module.exports = {
   DEFAULT_USER_AGENT,
   fetchWithTimeout,
@@ -235,5 +269,6 @@ module.exports = {
   extractQualityFromText,
   parseChineseNumber,
   extractSeasonFromTitle,
-  formatBytes
+  formatBytes,
+  parseMasterPlaylistQuality
 };
