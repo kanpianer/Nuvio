@@ -1,5 +1,7 @@
 {
   "version": 2,
+  "buildCommand": "npm run stremio:export",
+  "outputDirectory": "stremio/manifests",
   "routes": [
     { "src": "/manifest.json", "dest": "/api/stremio.js" },
     { "src": "/addons.json", "dest": "/api/stremio.js" },
